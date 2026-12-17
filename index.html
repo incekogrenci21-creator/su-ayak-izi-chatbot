@@ -44,9 +44,9 @@
 </div>
 <section class="recipe-box" aria-labelledby="recipe-title">
 <h3 id="recipe-title">🍲 Yemek çeşitlerinin su ayak izi</h3>
-<p>Hazır yemekleri tarifteki malzemelerine ayırarak hesaplar. Tarif gramları yaklaşık örnek porsiyondur; kendi tarifin farklıysa sonuç da değişir. Pişirme suyu ve tuz bu hesapta yer almaz.</p>
+<p>Hazır yemekleri tarifteki malzemelerine ayırarak hesaplar. Tarif gramları yaklaşık örnek porsiyondur; kendi tarifin farklıysa sonuç da değişir. Pişirme suyu ve tuz bu hesapta yer almaz. Şef salatası için 250 g örnek tarif; marul, domates, salatalık, havuç, biber, soğan, peynir ve ayçiçek yağı içerir.</p>
 <div class="recipe-controls">
-<div><label for="recipe-name">Yemek çeşidi</label><select id="recipe-name"><option value="corn-rice">Mısırlı pilav</option><option value="tomato-pasta">Domatesli makarna</option><option value="lentil-soup">Mercimek çorbası</option><option value="chickpea-stew">Nohut yemeği</option><option value="beans-stew">Kuru fasulye</option><option value="potato-stew">Patates yemeği</option></select></div>
+<div><label for="recipe-name">Yemek çeşidi</label><select id="recipe-name"><option value="corn-rice">Mısırlı pilav</option><option value="tomato-pasta">Domatesli makarna</option><option value="lentil-soup">Mercimek çorbası</option><option value="chickpea-stew">Nohut yemeği</option><option value="beans-stew">Kuru fasulye</option><option value="potato-stew">Patates yemeği</option><option value="chef-salad">Şef salatası</option></select></div>
 <div><label for="recipe-portion">Yemek miktarı (g)</label><input id="recipe-portion" type="number" min="1" value="250"></div>
 <div><label for="recipe-waste">Çöpe giden yemek (g)</label><input id="recipe-waste" type="number" min="0" value="0"></div>
 </div>
@@ -248,7 +248,8 @@ const recipeTemplates = {
  'lentil-soup':{name:'Mercimek çorbası',serving:250,ingredients:[['Mercimek (kuru tane)',45],['Domates',30],['Soğan',15],['Ayçiçek yağı',5]]},
  'chickpea-stew':{name:'Nohut yemeği',serving:250,ingredients:[['Nohut (kuru tane)',55],['Domates',35],['Soğan',15],['Ayçiçek yağı',5]]},
  'beans-stew':{name:'Kuru fasulye',serving:250,ingredients:[['Kuru fasulye (kuru tane)',55],['Domates',35],['Soğan',15],['Ayçiçek yağı',5]]},
- 'potato-stew':{name:'Patates yemeği',serving:250,ingredients:[['Patates',100],['Domates',30],['Soğan',15],['Ayçiçek yağı',5]]}
+ 'potato-stew':{name:'Patates yemeği',serving:250,ingredients:[['Patates',100],['Domates',30],['Soğan',15],['Ayçiçek yağı',5]]},
+ 'chef-salad':{name:'Şef salatası',serving:250,ingredients:[['Marul',60],['Domates',50],['Salatalık',50],['Havuç',25],['Biber',25],['Soğan',15],['Peynir (inek sütünden, yaklaşık)',15],['Ayçiçek yağı',10]]}
 };
 function calcRecipe(){
  const recipe=recipeTemplates[el('recipe-name').value], portion=Number(el('recipe-portion').value), waste=Number(el('recipe-waste').value);
