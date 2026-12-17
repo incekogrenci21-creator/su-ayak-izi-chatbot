@@ -243,7 +243,7 @@ const foodFootprints = [
  {name:'Yer fıstığı (kabuksuz)',aliases:['yer fıstığı','yer fistigi','groundnuts','peanuts'],green:3526,blue:214,grey:234,tip:'Bu değer kabuksuz yer fıstığı içindir.'}
 ];
 const recipeTemplates = {
- 'corn-rice':{name:'Mısırlı pilav',serving:250,greenRatePerKg:2000,ingredients:[['Pirinç (öğütülmüş tane)',65],['Mısır',30],['Ayçiçek yağı',5]]},
+ 'corn-rice':{name:'Mısırlı pilav',serving:250,greenRatePerKg:2000,blueRatePerKg:600,ingredients:[['Pirinç (öğütülmüş tane)',65],['Mısır',30],['Ayçiçek yağı',5]]},
  'tomato-pasta':{name:'Domatesli makarna',serving:250,ingredients:[['Kuru makarna',70],['Domates',50],['Ayçiçek yağı',5]]},
  'lentil-soup':{name:'Mercimek çorbası',serving:250,ingredients:[['Mercimek (kuru tane)',45],['Domates',30],['Soğan',15],['Ayçiçek yağı',5]]},
  'chickpea-stew':{name:'Nohut yemeği',serving:250,ingredients:[['Nohut (kuru tane)',55],['Domates',35],['Soğan',15],['Ayçiçek yağı',5]]},
@@ -263,18 +263,22 @@ function calcRecipe(){
   green+=g;blue+=b;grey+=gr;
   lines.push(ingredient+': '+fmt(kg)+' kg malzeme → mavi '+fmt(b)+' L, gri '+fmt(gr)+' L'+(recipe.greenRatePerKg?' (yeşil su, yemek için tanımlı ayrı oranla hesaplanır)':' (yeşil '+fmt(g)+' L)'));
  }
+ if(recipe.blueRatePerKg){
+  blue=(portion/1000)*recipe.blueRatePerKg;
+  lines.unshift('Yemeğin mavi suyu: '+fmt(portion/1000)+' kg × '+fmt(recipe.blueRatePerKg)+' L/kg = '+fmt(blue)+' L. Bu, kullanıcı tarafından belirlenen varsayımsal orandır.');
+ }
  if(recipe.greenRatePerKg){
   green=(portion/1000)*recipe.greenRatePerKg;
   lines.unshift('Yemeğin yeşil suyu: '+fmt(portion/1000)+' kg × '+fmt(recipe.greenRatePerKg)+' L/kg = '+fmt(green)+' L. Bu, kullanıcı tarafından belirlenen varsayımsal orandır.');
  }
  const wasteKg=waste/1000, wasteGreen=recipe.greenRatePerKg?wasteKg*recipe.greenRatePerKg:green*waste/portion;
- const wasteBlue=blue*waste/portion,wasteGrey=grey*waste/portion;
+ const wasteBlue=recipe.blueRatePerKg?wasteKg*recipe.blueRatePerKg:blue*waste/portion,wasteGrey=grey*waste/portion;
  const total=green+blue+grey,wasteTotal=wasteGreen+wasteBlue+wasteGrey;
  el('recipe-summary').textContent=recipe.name+' · toplam yemek '+fmt(portion)+' g; çöpe giden '+fmt(waste)+' g.';
  el('recipe-blue').textContent=fmt(blue)+' L';el('recipe-green').textContent=fmt(green)+' L';el('recipe-gray').textContent=fmt(grey)+' L';
  el('recipe-total').textContent=fmt(total)+' L';el('recipe-waste-total').textContent=fmt(wasteTotal)+' L';
  el('recipe-waste-breakdown').textContent='Çöpe giden miktarın hesabı: '+fmt(wasteKg)+' kg yemek. Yeşil su: '+fmt(wasteGreen)+' L · Mavi su: '+fmt(wasteBlue)+' L · Gri su: '+fmt(wasteGrey)+' L.';
- el('recipe-breakdown').textContent='Hesaplama: çöpe giden yemek miktarı (kg) × su ayak izi oranı (L/kg).\n'+lines.join('\n')+'\n\nMısırlı pilavın 2.000 L/kg yeşil su oranı kullanıcı tarafından belirlenmiş varsayımdır; bilimsel kaynakla doğrulanmış değer değildir. Diğer yemeklerde malzeme bazlı yaklaşık değerler kullanılır.';
+ el('recipe-breakdown').textContent='Hesaplama: çöpe giden yemek miktarı (kg) × su ayak izi oranı (L/kg).\n'+lines.join('\n')+'\n\nMısırlı pilavın yeşil su 2.000 L/kg ve mavi su 600 L/kg oranları kullanıcı tarafından belirlenmiş varsayımlardır; bilimsel kaynakla doğrulanmış değerler değildir. Diğer yemeklerde malzeme bazlı yaklaşık değerler kullanılır.';
  out.hidden=false;
 }
 el('recipe-calc').addEventListener('click',calcRecipe);
