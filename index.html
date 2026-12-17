@@ -257,14 +257,17 @@ function calcRecipe(){
  for(const [ingredient,gramsPerServing] of recipe.ingredients){
   const food=foodFootprints.find(item=>item.name===ingredient);
   if(!food){err.textContent='Tarifte veri tabanında bulunmayan malzeme var: '+ingredient;return;}
-  const grams=gramsPerServing*(portion/recipe.serving),g=food.green*grams/1000,b=food.blue*grams/1000,gr=food.grey*grams/1000;
-  green+=g;blue+=b;grey+=gr;lines.push(ingredient+': '+fmt(grams)+' g → '+fmt(g+b+gr)+' L');
+  const grams=gramsPerServing*(portion/recipe.serving),kg=grams/1000;
+  const rateGreen=food.green,rateBlue=food.blue,rateGrey=food.grey,rateTotal=rateGreen+rateBlue+rateGrey;
+  const g=rateGreen*kg,b=rateBlue*kg,gr=rateGrey*kg;
+  green+=g;blue+=b;grey+=gr;
+  lines.push(ingredient+': '+fmt(kg)+' kg × '+fmt(rateTotal)+' L/kg = '+fmt(g+b+gr)+' L (yeşil '+fmt(g)+' L, mavi '+fmt(b)+' L, gri '+fmt(gr)+' L)');
  }
  const total=green+blue+grey,wasteTotal=total*waste/portion;
  el('recipe-summary').textContent=recipe.name+' · '+fmt(portion)+' g porsiyon için yaklaşık hesap.';
  el('recipe-blue').textContent=fmt(blue)+' L';el('recipe-green').textContent=fmt(green)+' L';el('recipe-gray').textContent=fmt(grey)+' L';
  el('recipe-total').textContent=fmt(total)+' L';el('recipe-waste-total').textContent=fmt(wasteTotal)+' L';
- el('recipe-breakdown').textContent='Malzeme hesabı (çiğ/kuru malzeme miktarları):\\n'+lines.join('\\n')+'\\n\\nİsraf, çöpe giden pişmiş yemek gramının porsiyon miktarına oranıyla tahmin edilmiştir.';
+ el('recipe-breakdown').textContent='Malzeme hesabı: malzeme miktarı (kg) × su ayak izi oranı (L/kg) = su (L). Her malzemenin oranı yeşil + mavi + gri bileşenlerinin toplamıdır.\\n'+lines.join('\\n')+'\\n\\nİsraf, çöpe giden pişmiş yemek gramının porsiyon miktarına oranıyla tahmin edilmiştir. Bu nedenle tarif ve porsiyon gramları değişirse sonuç da değişir.';
  out.hidden=false;
 }
 el('recipe-calc').addEventListener('click',calcRecipe);
