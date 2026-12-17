@@ -243,7 +243,7 @@ const foodFootprints = [
  {name:'Yer fıstığı (kabuksuz)',aliases:['yer fıstığı','yer fistigi','groundnuts','peanuts'],green:3526,blue:214,grey:234,tip:'Bu değer kabuksuz yer fıstığı içindir.'}
 ];
 const recipeTemplates = {
- 'corn-rice':{name:'Mısırlı pilav',serving:250,ingredients:[['Pirinç (öğütülmüş tane)',65],['Mısır',30],['Ayçiçek yağı',5]]},
+ 'corn-rice':{name:'Mısırlı pilav',serving:250,greenRatePerKg:2000,ingredients:[['Pirinç (öğütülmüş tane)',65],['Mısır',30],['Ayçiçek yağı',5]]},
  'tomato-pasta':{name:'Domatesli makarna',serving:250,ingredients:[['Kuru makarna',70],['Domates',50],['Ayçiçek yağı',5]]},
  'lentil-soup':{name:'Mercimek çorbası',serving:250,ingredients:[['Mercimek (kuru tane)',45],['Domates',30],['Soğan',15],['Ayçiçek yağı',5]]},
  'chickpea-stew':{name:'Nohut yemeği',serving:250,ingredients:[['Nohut (kuru tane)',55],['Domates',35],['Soğan',15],['Ayçiçek yağı',5]]},
@@ -262,9 +262,9 @@ function calcRecipe(){
   const rateGreen=food.green,rateBlue=food.blue,rateGrey=food.grey,rateTotal=rateGreen+rateBlue+rateGrey;
   const g=rateGreen*kg,b=rateBlue*kg,gr=rateGrey*kg;
   green+=g;blue+=b;grey+=gr;
-  lines.push(ingredient+': '+fmt(kg)+' kg × '+fmt(rateTotal)+' L/kg = '+fmt(g+b+gr)+' L (yeşil '+fmt(g)+' L, mavi '+fmt(b)+' L, gri '+fmt(gr)+' L)');
+  lines.push(ingredient+': '+fmt(kg)+' kg malzeme → mavi '+fmt(b)+' L, gri '+fmt(gr)+' L'+(recipe.greenRatePerKg?' (yeşil su, yemek için tanımlı ayrı oranla hesaplanır)':' (yeşil '+fmt(g)+' L)'));
  }
- const total=green+blue+grey,wasteTotal=total*waste/portion;
+ if(recipe.greenRatePerKg){green=(portion/1000)*recipe.greenRatePerKg;lines.unshift('Mısırlı pilav yeşil su hesabı: '+fmt(portion/1000)+' kg × '+fmt(recipe.greenRatePerKg)+' L/kg = '+fmt(green)+' L. Bu oran kullanıcı tarafından belirlenen varsayımdır; kaynakla doğrulanmış veri olarak sunulmaz.');}\n const total=green+blue+grey,wasteTotal=total*waste/portion;
  el('recipe-summary').textContent=recipe.name+' · '+fmt(portion)+' g porsiyon için yaklaşık hesap.';
  el('recipe-blue').textContent=fmt(blue)+' L';el('recipe-green').textContent=fmt(green)+' L';el('recipe-gray').textContent=fmt(grey)+' L';
  el('recipe-total').textContent=fmt(total)+' L';el('recipe-waste-total').textContent=fmt(wasteTotal)+' L';
