@@ -34,6 +34,7 @@
 
 <section class="panel" id="food-footprint">
 <h2>🍽️ Gıdanın Su Ayak İzi ve İsraf Hesaplayıcısı</h2>
+<div class="formula"><b>Hesaplama formülü:</b><br>Su ayak izi (L) = Kullanılan besin miktarı (kg) × Besinin su ayak izi (L/kg)<br><small>Örnek: 0,2 kg portakal × 560 L/kg = 112 L</small></div>
 <p>Bir gıda adı yazın, porsiyon miktarını ve çöpe attığınız gramı girin. DropAI, çöpe giden miktarın mavi, yeşil ve gri su ayak izini ayrı ayrı ve toplam olarak hesaplar. Değerler, aşağıda bağlantısı verilen bilimsel çalışmalardaki ürün satırlarından alınmıştır. Veri tabanında birebir ürün değeri olmayan gıdalar için benzer bir yiyeceğin değeri kullanılmamalıdır; belirsiz ürünler ayrı seçim gerektirir.</p>
 <p class="food-source"><b>Gram girişi önemli:</b> Miktarı veri tabanında yazan ürünün aynı formu için gir. Örneğin kuru makarnayı pişmiş ağırlıkla, kabuklu pirinci pişmiş pilav ağırlığıyla karıştırma. Pişirme sırasında eklenen su, gıdanın kendi üretim su ayak izi değildir.</p>
 <div class="food-form">
@@ -293,12 +294,13 @@ function calcFood(){
  if(!Number.isFinite(amount)||amount<=0||!Number.isFinite(waste)||waste<0||waste>amount){error.textContent='Porsiyon 0’dan büyük olmalı; israf miktarı 0 ile porsiyon miktarı arasında olmalı.';return}
  const food=foodFootprints.find(item=>item.aliases.some(alias=>normalizeFood(alias)===query));
  if(!food){error.textContent='Bu gıda henüz veri tabanında yok. Listede ekmek, tahıllar, birçok sebze ve meyve, et, süt ürünleri, baklagiller, kahve, çay ve çikolata gibi seçenekler bulunuyor. Lütfen yakın bir ürün adı deneyin.';return}
- const factor=amount/1000, wasteFactor=waste/1000;
- const green=food.green*factor, blue=food.blue*factor, grey=food.grey*factor;
+ const amountKg=amount/1000, wasteKg=waste/1000;
+ // Su ayak izi (L) = besin miktarı (kg) × besinin su ayak izi (L/kg)
+ const green=amountKg*food.green, blue=amountKg*food.blue, grey=amountKg*food.grey;
  const total=green+blue+grey;
- const wasteGreen=food.green*wasteFactor;
- const wasteBlue=food.blue*wasteFactor;
- const wasteGrey=food.grey*wasteFactor;
+ const wasteGreen=wasteKg*food.green;
+ const wasteBlue=wasteKg*food.blue;
+ const wasteGrey=wasteKg*food.grey;
  const wasteTotal=wasteGreen+wasteBlue+wasteGrey;
  el('food-title').textContent=food.name+' — hesaplama sonucu';
  el('food-rate').textContent='Porsiyon: '+fmt(amount)+' g → '+fmt(total)+' L toplam su ayak izi. Çöpe giden: '+fmt(waste)+' g → '+fmt(wasteTotal)+' L israf edilen su ayak izi. Bu ekrandaki ilk üç renkli değer porsiyonun tamamını; “İsraf edilen” başlıklı değerler yalnızca çöpe giden miktarı gösterir. Değerler 1996–2005 dönemi küresel ortalamasıdır; üretim yerine göre değişebilir.';
