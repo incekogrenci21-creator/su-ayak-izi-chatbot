@@ -53,7 +53,7 @@
 <button id="recipe-calc" type="button">Yemeğin su ayak izini hesapla</button>
 <div id="recipe-output" class="recipe-result" hidden aria-live="polite"><p id="recipe-summary"></p>
 <div class="food-results"><div class="food-metric food-blue"><b>🔵 Mavi su</b><strong id="recipe-blue">0 L</strong></div><div class="food-metric food-green"><b>🟢 Yeşil su</b><strong id="recipe-green">0 L</strong></div><div class="food-metric food-gray"><b>⚪ Gri su</b><strong id="recipe-gray">0 L</strong></div></div>
-<p class="recipe-result"><b>Yemeğin toplam su ayak izi:</b> <strong id="recipe-total">0 L</strong><br><b>Çöpe giden miktarın su ayak izi:</b> <strong id="recipe-waste-total">0 L</strong></p><p class="recipe-breakdown" id="recipe-breakdown"></p></div>
+<p class="recipe-result"><b>Yemeğin tamamının su ayak izi:</b> <strong id="recipe-total">0 L</strong><br><b>Çöpe giden yemeğin su kaybı:</b> <strong id="recipe-waste-total">0 L</strong><br><span id="recipe-waste-breakdown"></span></p><p class="recipe-breakdown" id="recipe-breakdown"></p></div>
 <p id="recipe-error" role="alert" style="color:#b42318"></p>
 <div class="research-note"><b>🌐 İnternetten araştırma</b><p>Bu sürüm bilimsel kaynak aramasını açabilir; ancak GitHub Pages tek başına arama sonuçlarını otomatik okuyup doğrulanmış verilere dönüştüremez. Bu nedenle arama sonuçları otomatik hesaplamaya eklenmez. Tam otomatik internet araştırması için güvenli bir sunucu/API bağlantısı gerekir.</p><a href="https://scholar.google.com/scholar?q=food+recipe+ingredient+water+footprint+green+blue+grey" target="_blank" rel="noopener">Google Akademik'te yemek ve malzeme su ayak izi araştır</a></div>
 </section><div class="row-actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -259,16 +259,22 @@ function calcRecipe(){
   const food=foodFootprints.find(item=>item.name===ingredient);
   if(!food){err.textContent='Tarifte veri tabanında bulunmayan malzeme var: '+ingredient;return;}
   const grams=gramsPerServing*(portion/recipe.serving),kg=grams/1000;
-  const rateGreen=food.green,rateBlue=food.blue,rateGrey=food.grey,rateTotal=rateGreen+rateBlue+rateGrey;
-  const g=rateGreen*kg,b=rateBlue*kg,gr=rateGrey*kg;
+  const g=food.green*kg,b=food.blue*kg,gr=food.grey*kg;
   green+=g;blue+=b;grey+=gr;
   lines.push(ingredient+': '+fmt(kg)+' kg malzeme → mavi '+fmt(b)+' L, gri '+fmt(gr)+' L'+(recipe.greenRatePerKg?' (yeşil su, yemek için tanımlı ayrı oranla hesaplanır)':' (yeşil '+fmt(g)+' L)'));
  }
- if(recipe.greenRatePerKg){green=(portion/1000)*recipe.greenRatePerKg;lines.unshift('Mısırlı pilav yeşil su hesabı: '+fmt(portion/1000)+' kg × '+fmt(recipe.greenRatePerKg)+' L/kg = '+fmt(green)+' L. Bu oran kullanıcı tarafından belirlenen varsayımdır; kaynakla doğrulanmış veri olarak sunulmaz.');}\n const total=green+blue+grey,wasteTotal=total*waste/portion;
- el('recipe-summary').textContent=recipe.name+' · '+fmt(portion)+' g porsiyon için yaklaşık hesap.';
+ if(recipe.greenRatePerKg){
+  green=(portion/1000)*recipe.greenRatePerKg;
+  lines.unshift('Yemeğin yeşil suyu: '+fmt(portion/1000)+' kg × '+fmt(recipe.greenRatePerKg)+' L/kg = '+fmt(green)+' L. Bu, kullanıcı tarafından belirlenen varsayımsal orandır.');
+ }
+ const wasteKg=waste/1000, wasteGreen=recipe.greenRatePerKg?wasteKg*recipe.greenRatePerKg:green*waste/portion;
+ const wasteBlue=blue*waste/portion,wasteGrey=grey*waste/portion;
+ const total=green+blue+grey,wasteTotal=wasteGreen+wasteBlue+wasteGrey;
+ el('recipe-summary').textContent=recipe.name+' · toplam yemek '+fmt(portion)+' g; çöpe giden '+fmt(waste)+' g.';
  el('recipe-blue').textContent=fmt(blue)+' L';el('recipe-green').textContent=fmt(green)+' L';el('recipe-gray').textContent=fmt(grey)+' L';
  el('recipe-total').textContent=fmt(total)+' L';el('recipe-waste-total').textContent=fmt(wasteTotal)+' L';
- el('recipe-breakdown').textContent='Malzeme hesabı: malzeme miktarı (kg) × su ayak izi oranı (L/kg) = su (L). Her malzemenin oranı yeşil + mavi + gri bileşenlerinin toplamıdır.\\n'+lines.join('\\n')+'\\n\\nİsraf, çöpe giden pişmiş yemek gramının porsiyon miktarına oranıyla tahmin edilmiştir. Bu nedenle tarif ve porsiyon gramları değişirse sonuç da değişir.';
+ el('recipe-waste-breakdown').textContent='Çöpe giden miktarın hesabı: '+fmt(wasteKg)+' kg yemek. Yeşil su: '+fmt(wasteGreen)+' L · Mavi su: '+fmt(wasteBlue)+' L · Gri su: '+fmt(wasteGrey)+' L.';
+ el('recipe-breakdown').textContent='Hesaplama: çöpe giden yemek miktarı (kg) × su ayak izi oranı (L/kg).\n'+lines.join('\n')+'\n\nMısırlı pilavın 2.000 L/kg yeşil su oranı kullanıcı tarafından belirlenmiş varsayımdır; bilimsel kaynakla doğrulanmış değer değildir. Diğer yemeklerde malzeme bazlı yaklaşık değerler kullanılır.';
  out.hidden=false;
 }
 el('recipe-calc').addEventListener('click',calcRecipe);
